@@ -16,7 +16,7 @@ permissions:
 jobs:
   lint:
     name: lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -26,11 +26,11 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.12.2
+          version: v2.15.0
 
   coverage:
     name: coverage
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -42,7 +42,7 @@ jobs:
 
   build:
     needs: [lint, coverage]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       artifact-id: ${{ steps.artifact-upload.outputs.artifact-id }}
 
@@ -65,8 +65,8 @@ jobs:
 
   integration-test-linux:
     needs: build
-    name: Integration tests (ubuntu-latest)
-    runs-on: ubuntu-latest
+    name: Integration tests (ubuntu-24.04)
+    runs-on: ubuntu-24.04
 
     strategy:
       fail-fast: false
