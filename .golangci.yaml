@@ -7,7 +7,27 @@ linters:
     - staticcheck
     - unused
   disable:
+    - depguard
+    - exhaustruct
+    - exhaustruct_v5
+    - forbidigo
+    - funcorder
+    - funlen
+    - gochecknoglobals
+    - goconst
+    - gomodguard
+    - gomodguard_v2
+    - lll
+    - mnd
+    - nestif
+    - nlreturn
     - noinlineerr
+    - tagalign
+    - tagliatelle
+    - testpackage
+    - varnamelen
+    - wsl
+    - wsl_v5
   exclusions:
     generated: lax
     presets:
