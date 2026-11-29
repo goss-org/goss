@@ -11,7 +11,7 @@ on:
 jobs:
   goss:
     name: Build and push Docker image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       packages: write
       contents: read
