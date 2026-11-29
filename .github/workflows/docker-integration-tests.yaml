@@ -9,7 +9,7 @@ env:
 jobs:
   list-dockerfiles:
     name: Create list of existing dockerfiles
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -30,7 +30,7 @@ jobs:
   docker:
     needs: [list-dockerfiles]
     name: Build and push Docker image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
