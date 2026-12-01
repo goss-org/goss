@@ -17,10 +17,10 @@ on:
 jobs:
   lint:
     name: Lint Documentation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: DavidAnson/markdownlint-cli2-action@v24
+      - uses: DavidAnson/markdownlint-cli2-action@v25
         with:
           globs: |
             docs/**/*.md
@@ -29,7 +29,7 @@ jobs:
             .github/CONTRIBUTING.md
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
