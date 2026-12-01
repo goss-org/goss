@@ -663,9 +663,11 @@ supported. All attributes support the usual [matchers](#matching).
 * `gateway` - next hop address, empty for directly connected routes
 * `interface` - output interface name
 * `metric` - route metric (netlink priority), `0` when unset
-* `protocol` - `unspec`, `redirect`, `kernel`, `boot`, `static`, `gated`, `ra`, `mrt`, `zebra`, `bird`, `dnrouted`, `xorp`, `ntk`, `dhcp`, `mrouted`, `keepalived`, `babel`, `openr`, `bgp`, `isis`, `ospf`, `rip`, `eigrp`
+* `protocol` - `unspec`, `redirect`, `kernel`, `boot`, `static`, `gated`, `ra`, `mrt`, `zebra`, `bird`, `dnrouted`,
+  `xorp`, `ntk`, `dhcp`, `mrouted`, `keepalived`, `babel`, `openr`, `bgp`, `isis`, `ospf`, `rip`, `eigrp`
 * `scope` - `global`, `site`, `link`, `host`, `nowhere`
-* `type` - `unspec`, `unicast`, `local`, `broadcast`, `anycast`, `multicast`, `blackhole`, `unreachable`, `prohibit`, `throw`, `nat`, `xresolve`
+* `type` - `unspec`, `unicast`, `local`, `broadcast`, `anycast`, `multicast`, `blackhole`, `unreachable`,
+  `prohibit`, `throw`, `nat`, `xresolve`
 * `table` - routing table id (`254` main, `255` local)
 
 Unknown protocol, scope or type values are reported as their numeric id, as
