@@ -626,8 +626,25 @@ process:
     # optional attributes
     # defaults to hash key
     comm: chrome
+    users:
+      - chrome
     skip: false
 ```
+
+`users` checks the users the process runs as, by effective UID like `ps` shows. When several instances of the binary
+are running, it's the list of all their users. A plain list passes when those users are among them, so use a matcher
+to be stricter, for example to make sure nothing runs as root:
+
+```yaml
+process:
+  nginx:
+    running: true
+    users:
+      not:
+        contain-element: root
+```
+
+`users` is only supported on Linux.
 
 !!! note
     This check is inspecting the name of the binary, not the name of the process.
