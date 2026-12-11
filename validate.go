@@ -1,6 +1,7 @@
 package goss
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -139,24 +140,40 @@ func ValidateConfig(ctx context.Context, c *util.Config, gossConfig *GossConfig)
 
 	sleep := c.Sleep
 	retryTimeout := c.RetryTimeout
+	var report bytes.Buffer
+	attemptWriter := ofh
+	if c.OnlyDisplayLast && retryTimeout != 0 {
+		attemptWriter = &report
+	}
 	i := 1
 	startTime := time.Now()
 	for {
 		out := validate(ctx, sys, *gossConfig, c.DisabledResourceTypes, c.MaxConcurrent)
-		exitCode := outputer.Output(ofh, out, outputConfig)
-		if retryTimeout == 0 || exitCode == 0 {
+		exitCode := outputer.Output(attemptWriter, out, outputConfig)
+		elapsed := time.Since(startTime)
+		if retryTimeout == 0 || exitCode == 0 || elapsed+sleep > retryTimeout {
+			if attemptWriter == &report {
+				if _, err := report.WriteTo(ofh); err != nil {
+					return 1, fmt.Errorf("write validation report: %w", err)
+				}
+			}
+			if retryTimeout != 0 && exitCode != 0 {
+				return 3, fmt.Errorf("timeout of %s reached before tests entered a passing state", retryTimeout)
+			}
 			return exitCode, nil
 		}
-		elapsed := time.Since(startTime)
-		if elapsed+sleep > retryTimeout {
-			return 3, fmt.Errorf("timeout of %s reached before tests entered a passing state", retryTimeout)
+		if c.OnlyDisplayLast {
+			report.Reset()
+		} else {
+			color.Red("Retrying in %s (elapsed/timeout time: %.3fs/%s)\n\n\n", sleep, elapsed.Seconds(), retryTimeout)
 		}
-		color.Red("Retrying in %s (elapsed/timeout time: %.3fs/%s)\n\n\n", sleep, elapsed.Seconds(), retryTimeout)
 		// Reset cache
 		sys = system.New(c.PackageManager)
 		time.Sleep(sleep)
-		i++
-		fmt.Printf("Attempt #%d:\n", i)
+		if !c.OnlyDisplayLast {
+			i++
+			fmt.Printf("Attempt #%d:\n", i)
+		}
 	}
 }
 
