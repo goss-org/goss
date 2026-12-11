@@ -350,6 +350,11 @@ Exits with status 0 on success, non-0 otherwise.
 
     *default: `0`*
 
+`--only-display-last`
+:   With retries enabled, print only the final attempt's report, without retry progress messages.
+    Errors go to stderr, so stdout can be piped into a parser, for example:
+    `goss validate --format json --retry-timeout 5s --only-display-last | jq .summary`.
+
 `--sleep <duration>`, `-s <duration>`
 :   Time to sleep between retries
 

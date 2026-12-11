@@ -3,8 +3,12 @@ package goss
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/goss-org/goss/outputs"
 	"github.com/goss-org/goss/resource"
@@ -153,5 +157,48 @@ func TestSkipResourcesByType(t *testing.T) {
 
 	if skipped != 5 {
 		t.Fatalf("Expected to skip 5 tests, skipped %d", skipped)
+	}
+}
+
+func TestValidateOnlyDisplaysLastAttempt(t *testing.T) {
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if attempts.Add(1) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		} else {
+			w.WriteHeader(http.StatusOK)
+		}
+	}))
+	defer server.Close()
+
+	spec := NewGossConfig()
+	spec.HTTPs["retry"] = &resource.HTTP{URL: server.URL, Status: http.StatusOK}
+	var output bytes.Buffer
+	cfg := &util.Config{
+		MaxConcurrent:   1,
+		OnlyDisplayLast: true,
+		OutputFormat:    "json",
+		OutputWriter:    &output,
+		RetryTimeout:    5 * time.Second,
+		Sleep:           time.Millisecond,
+	}
+	code, err := ValidateConfig(t.Context(), cfg, spec)
+	if err != nil || code != 0 {
+		t.Fatalf("ValidateConfig = (%d, %v), want (0, nil)", code, err)
+	}
+	if got := attempts.Load(); got != 2 {
+		t.Fatalf("got %d attempts, want 2", got)
+	}
+	var report struct {
+		Summary struct {
+			Failed int `json:"failed-count"`
+			Tests  int `json:"test-count"`
+		} `json:"summary"`
+	}
+	if err := json.Unmarshal(output.Bytes(), &report); err != nil {
+		t.Fatalf("expected a single JSON report, got %v", err)
+	}
+	if report.Summary.Failed != 0 || report.Summary.Tests != 1 {
+		t.Fatalf("unexpected final report: %s", output.Bytes())
 	}
 }
