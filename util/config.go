@@ -36,6 +36,7 @@ type Config struct {
 	Method                string
 	NoColor               *bool
 	NoFollowRedirects     bool
+	OnlyDisplayLast       bool
 	OutputFormat          string
 	OutputWriter          io.Writer
 	PackageManager        string
