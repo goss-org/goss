@@ -435,6 +435,14 @@ definitions:
       running:
         type: boolean
         default: true
+      users:
+        anyOf:
+          - { "$ref": "#/definitions/matchingTest" }
+          - type: array
+            items:
+              type: string
+            default:
+              - nobody
   serviceTest:
     required:
       - enabled
