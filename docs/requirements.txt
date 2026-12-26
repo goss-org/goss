@@ -1,1 +1,1 @@
-zensical==0.1.6
+zensical==0.1.7
