@@ -14,6 +14,7 @@ type Process struct {
 	id      string  `json:"-" yaml:"-"`
 	Comm    string  `json:"comm,omitempty" yaml:"comm,omitempty"`
 	Running matcher `json:"running" yaml:"running"`
+	Users   matcher `json:"users,omitempty" yaml:"users,omitempty"`
 	Skip    bool    `json:"skip,omitempty" yaml:"skip,omitempty"`
 }
 
@@ -52,6 +53,12 @@ func (p *Process) Validate(ctx context.Context, sys *system.System) []TestResult
 
 	var results []TestResult
 	results = append(results, ValidateValue(p, "running", p.Running, sysProcess.Running, skip))
+	if shouldSkip(results) {
+		skip = true
+	}
+	if isSetWarnEmpty(p.Users, fmt.Sprintf("%s: process.users", p.ID())) {
+		results = append(results, ValidateValue(p, "users", p.Users, sysProcess.Users, skip))
+	}
 	return results
 }
 
