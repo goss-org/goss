@@ -345,7 +345,9 @@ func LookupPTR(addr string, server string, c *dns.Client, m *dns.Msg) (name []st
 	}
 
 	for _, ans := range r.Answer {
-		name = append(name, ans.(*dns.PTR).Ptr)
+		if t, ok := ans.(*dns.PTR); ok {
+			name = append(name, t.Ptr)
+		}
 	}
 
 	return
