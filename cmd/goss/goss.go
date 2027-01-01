@@ -34,6 +34,7 @@ func newRuntimeConfigFromCLI(c *cli.Command) *util.Config {
 		ListenAddress:     c.String("listen-addr"),
 		MaxConcurrent:     c.Int("max-concurrent"),
 		NoFollowRedirects: c.Bool("no-follow-redirects"),
+		OnlyDisplayLast:   c.Bool("only-display-last"),
 		OutputFormat:      c.String("format"),
 		PackageManager:    c.String("package"),
 		Password:          c.String("password"),
@@ -145,6 +146,10 @@ func main() {
 						Value:   0,
 						Sources: cli.EnvVars("GOSS_RETRY_TIMEOUT"),
 					},
+					&cli.BoolFlag{
+						Name:  "only-display-last",
+						Usage: "Output only the final attempt when retrying validation",
+					},
 					&cli.IntFlag{
 						Name:    "max-concurrent",
 						Usage:   "Max number of tests to run concurrently",
@@ -154,9 +159,14 @@ func main() {
 				},
 				Action: func(ctx context.Context, c *cli.Command) error {
 					fatalAlphaIfNeeded(c)
-					code, err := goss.Validate(ctx, newRuntimeConfigFromCLI(c))
+					cfg := newRuntimeConfigFromCLI(c)
+					code, err := goss.Validate(ctx, cfg)
 					if err != nil {
-						color.Red(fmt.Sprintf("Error: %v\n", err))
+						if cfg.OnlyDisplayLast {
+							fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+						} else {
+							color.Red(fmt.Sprintf("Error: %v\n", err))
+						}
 					}
 					os.Exit(code)
 
